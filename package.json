@@ -1,0 +1,9 @@
+{
+  "name":"medicare-part-b",
+  "version":"1.0.0",
+  "private":true,
+  "type":"module",
+  "scripts":{"dev":"vite --host 127.0.0.1","build":"vite build","test":"node --test tests.js"},
+  "dependencies":{"@supabase/supabase-js":"^2.50.0"},
+  "devDependencies":{"supabase":"^2.30.0","vite":"^7.0.0"}
+}
