@@ -1,0 +1,17 @@
+[hidden] { display:none !important }
+#entry { padding:0 }
+#art { line-height:0 }
+#scene { position:absolute; bottom:-5px; right:12px; width:265px; z-index:0 }
+.banner > div:first-child { max-width:65% }
+#login button { width:100%; margin:24px 0 }
+#authError,#problem { color:#a12d3a; margin-top:14px }
+#search { margin:18px 0 8px }
+button:disabled { opacity:.6; cursor:wait }
+header small { overflow-wrap:anywhere }
+#rows > p { padding:22px 0 }
+dialog { max-height:90vh; overflow:auto }
+@media(max-width:1100px) {
+  #scene { display:none }
+  .banner > div:first-child { max-width:100% }
+}
+@media(max-width:820px) { #art {display:none} }
