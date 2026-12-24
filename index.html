@@ -1,66 +1,15 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MediCare | Clinic desk</title>
-  <link rel="stylesheet" href="./base.css">
-  <link rel="stylesheet" href="./clinic.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediCare · Clinic</title>
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./clinic.css">
 </head>
 <body>
-  <main id="entry">
-    <div class="cover">
-      <div class="copy">
-        <div class="brand"><b>+</b>MediCare</div>
-        <h1>Clinic desk</h1>
-        <p>Manage patients, doctors and appointments in one place.</p>
-      </div>
-      <div id="art"></div>
-    </div>
-    <section class="choose">
-      <div class="label">SE282 · Part B</div>
-      <h1>Staff sign in</h1>
-      <p>Use your clinic demo account. Enter fictional patient data only.</p>
-      <form id="login">
-        <label>Email<input type="email" name="email" autocomplete="username" required></label>
-        <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
-        <button class="primary">Sign in →</button>
-      </form>
-      <p role="alert" id="authError"></p>
-    </section>
-  </main>
-  <div id="desk" class="shell" hidden>
-    <aside>
-      <div class="brand"><b>+</b>MediCare</div>
-      <nav aria-label="Clinic screens"></nav>
-      <button id="exit">Sign out</button>
-    </aside>
-    <div>
-      <header><strong>Clinic desk</strong><small id="account"></small></header>
-      <main>
-        <div class="banner"><div><div class="label">SE282 · Part B</div>
-          <h1 id="title"></h1><p id="subtitle"></p>
-          <button class="primary" id="add"></button></div><div id="scene"></div>
-        </div>
-        <p id="msg" role="status" hidden></p>
-        <section class="panel">
-          <div class="line"><h2 id="count"></h2><button id="refresh">Refresh</button></div>
-          <input id="search" type="search" aria-label="Search records" placeholder="Search records">
-          <div id="rows"></div>
-        </section>
-        <footer><small>Fictional records only · All times in Pakistan Standard Time</small></footer>
-      </main>
-    </div>
-  </div>
-  <dialog aria-labelledby="heading">
-    <form id="edit">
-      <h2 id="heading"></h2>
-      <div id="fields"></div>
-      <p role="alert" id="problem"></p>
-      <div class="actions"><button class="primary" id="save">Save</button>
-        <button type="button" id="back">Go back</button></div>
-    </form>
-  </dialog>
-  <script type="module" src="./app.js"></script>
-</body>
-</html>
+<div id="app" aria-live="polite">Opening MediCare…</div>
+<dialog aria-labelledby="heading"></dialog>
+<div id="toast" hidden role="status"></div>
+<script type="module" src="./app.js"></script>
+</body></html>

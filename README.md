@@ -1,102 +1,68 @@
-# MediCare · SE282 Part B
+# MediCare · Shared clinic
 
-Run this folder separately from the GitHub Pages prototype. The app uses Vite, Supabase Auth, the Supabase JavaScript client and PostgreSQL. Each signed-in user has a private demo workspace. This version does not implement shared staff permissions or the five simulated identities from Part A. Use fictional records only.
+SE282 Assignment 03 · Part B. The application uses Vite, JavaScript, Supabase Auth and PostgreSQL. Use fictional data only. The GitHub Pages prototype is a separate project.
 
-## 1. Start in VS Code PowerShell
+## Existing installation
 
-This is a standalone repository called hospital-management-system-implementation. Extract the archive to a new folder outside the prototype. Open the new folder in VS Code. If you already initialized Git and created the repository, skip the following block.
+The upgrade is designed for the original medicare-hms project and the owner of its first Demo Patient record. Run the downloaded prepare.mjs from the clean implementation repository. It checks the Git remote and original migration, installs temporary test dependencies, executes JavaScript tests and both SQL migrations in an in-memory PostgreSQL instance with simulated Auth identities, and builds the UI before copying changed source files. It preserves .env.local, the original SQL file, the lockfile and CLI configuration.
 
-```powershell
-git init -b main
-git add README.md .gitignore .env.example
-git commit -m "Document Part B setup and exclude local credentials"
-gh auth status
-gh repo create safia099/hospital-management-system-implementation --private --source=. --remote=origin --push
-```
-
-From the new repository root, run:
-
-```powershell
-node --version
-npm.cmd install
-npm.cmd test
-npm.cmd run build
-npx.cmd supabase --version
-npx.cmd supabase init
-npx.cmd supabase login
-npx.cmd supabase projects list
-```
-
-Use current Node LTS (22.12+). Run init only once. The migration is already in supabase/migrations. Browser authorization for the CLI is separate from logging into the app.
-
-## 2. Choose the database
-
-Use a new empty project for the assignment. If needed, create one at https://supabase.com/dashboard/new and wait for it to finish provisioning. Store your database password privately. Return to the terminal, list projects again and copy the intended reference ID.
+Check the linked target and pending migration in VS Code PowerShell.
 
 ```powershell
 npx.cmd supabase projects list
-$ref = Read-Host "Paste your assignment project reference ID"
-npx.cmd supabase link --project-ref $ref
-npx.cmd supabase db push --dry-run
+npx.cmd supabase db push --linked --dry-run
 ```
 
-Check the project name and the migration list. If the target is wrong, stop and link the correct project. If only 20261224000100_clinic.sql is pending on the intended project, run:
+Only proceed on medicare-hms (vjrlcftskmkiduvojxfz) with 20261224000200_shared_clinic.sql as the only pending file. The migration changes access for the whole application. No existing records are deleted. The old direct-table client, including clinic-demo.mjs, will no longer have access. Records belonging to other old private workspaces stay in PostgreSQL but are not shown in this clinic.
 
 ```powershell
-npx.cmd supabase db push
-npx.cmd supabase migration list
-```
-
-Confirm the migration appears in the remote column. No local database or Docker is needed for this hosted workflow.
-
-## 3. Configure the web application
-
-In the Supabase dashboard, copy the Project URL and publishable key from Connect or project API settings. Under Authentication → Users, add an email/password demo user with email confirmed. Keep that password private. This user signs in to the app.
-
-```powershell
-Copy-Item .env.example .env.local
-code .env.local
-```
-
-Replace both placeholder values. Use a publishable key beginning with sb_publishable_. Never put a secret key, service role key, database password or CLI token in VITE_ variables. Vite exposes these variables to the browser. Save the file.
-
-```powershell
+npx.cmd supabase db push --linked
+npx.cmd supabase migration list --linked
 npm.cmd run dev
 ```
 
-Open the Local address printed by Vite. Live Server is for Part A. Restart Vite after environment changes. Use Ctrl+C to stop the server.
+Open the local address printed by Vite. Use the confirmed application account. Never put private keys, CLI tokens or passwords in VITE_ variables. Disable the previously disclosed legacy keys in Supabase settings and change any reused password before using the project. The existing .env.local should contain the project URL and publishable key only.
 
-## 4. Verify real CRUD before the viva
+## Demonstrate a visit
 
-1. Sign in as a demo user. Create Demo Patient with phone 03000000000. Try a short phone number and check validation. Edit the name and refresh.
-2. Add Dr. Sample with specialty Cardiology. Change the specialty and search for it.
-3. Book a future visit for tomorrow at 09:00 PKT. Reload and confirm that the same reference is still visible. Check the three tables in Supabase Table Editor.
-4. Attempt a second booking for the same doctor and time. The slot should be unavailable. Reschedule to 09:30. The original time should reappear.
-5. Try deleting the linked doctor. PostgreSQL should reject the deletion. Cancel the appointment and check that it stays in history while the slot becomes available.
-6. Sign out. If you create a second test account, it should see none of the first account's records.
-7. Sign back in as the first account. Delete the test appointment, then delete the doctor and patient. Verify the changes after reload. Cancellation updates status. Delete permanently removes a row.
+1. Sign in as the original owner. On Overview, select Set up demo and confirm. This one-time option appears only when there are no doctors or staff. If you already have staff, create any missing records manually. Add a doctor first, then a nurse assigned to that doctor and a receptionist under Team.
+2. Select Preview role → Patient → Demo Patient. Find a doctor, select Dr. Ahmed Khan and book a slot for tomorrow. Use My visits to reschedule. Notice the reference stays the same. Refresh to confirm persistence.
+3. Return to admin. Preview Receptionist and select Check in. Preview the assigned Nurse and select Mark ready. Preview the Doctor and choose Complete visit. Return to Patient → My visits to see Completed.
+4. Preview Doctor → Availability. Block a free time, switch to Patient and verify it is missing, then reopen it as Doctor. Activity shows booking events and reminders for the next 24 hours.
+5. Create a second visit, cancel it and check the slot is free again. Admin or reception can permanently delete the test visit. Linked doctors and patients cannot be deleted while visits still reference them. Test deletions with separate disposable records.
+6. Admin preview is a real write to this demo database. Refreshing the browser returns the owner to the administrator view. Preview does not create separate login credentials.
 
-Clinic hours are a demo assumption of 09:00–17:00 Pakistan time every day, with 30-minute visits. The last slot starts at 16:30. The app uses database constraints to handle simultaneous bookings. Refresh to see changes from another tab.
+## Separate accounts
 
-## 5. Version control
+Use Create account with an accessible email, verify it, and sign in. A new patient can register themselves. Existing patients and staff should stay at the setup screen until the administrator selects Link account on the correct record and enters the confirmed email. Check the person's identity before linking. Each account has one role. Refresh after linking. Unlink before deleting a linked record. Unlinking removes clinic access, while the Supabase Auth account remains. No automatic invitations are sent.
 
-From the implementation repository after initialization, use a second terminal in the same directory or stop Vite first.
+For confirmation and password recovery, configure the Supabase Auth URL allowlist for the actual Vite origin and reset URL including ?reset=1, and any deployed origin. Supabase's default email service may restrict recipients to organization members. Configure SMTP for external recipients. Sign-in and role preview work without extra invitations.
+
+## Scope and permissions
+
+| Role | Controls |
+|---|---|
+| Administrator | Patient and doctor CRUD, team management, account links, bookings, activity and role preview |
+| Receptionist | Patient registration and edits, booking desk and check-in |
+| Doctor | Own schedule, time blocks and visit completion |
+| Nurse | Assigned doctor's active queue and preparation status |
+| Patient | Own profile, doctor search, available dates, booking, rescheduling, cancellation and history |
+
+The original login UUID is bound as the administrator in the second migration. A different Supabase project requires a corresponding confirmed owner and updated test fixture. Do not delete the owner account. Clinic hours are daily 09:00–17:00 Pakistan time, with 30-minute slots and the last start at 16:30. Check-in and consultation actions are allowed in advance for classroom demonstration. Refresh to see other users' changes. In-app notifications are computed on load. No external appointment emails, SMS, payments, or clinical records are included.
+
+The browser calls public.clinic_action. Its private function checks the authenticated UUID and scopes every operation. Only the administrator can preview a different role. Public table access is revoked for the browser roles and RLS remains on. New staff, links, availability blocks and activity live in clinic_private. Doctor and patient slot conflicts are checked by database indexes and writes serialize on the single clinic settings row. This is an educational demo, not a production medical system.
+
+## Tests and Git
 
 ```powershell
-git remote -v
-git branch --show-current
+npm.cmd test
+npm.cmd run build
 git status --short
-git add .gitignore package.json package-lock.json .env.example supabase
-git diff --cached --name-only
+git add supabase/migrations/20261224000200_shared_clinic.sql check-database.mjs
+git commit -m "Add shared clinic permissions, scheduling and database workflow tests"
+git add app.js index.html clinic.css rules.js tests.js README.md
+git commit -m "Connect five role dashboards and visit handoffs to Supabase"
+git push origin main
 ```
 
-Verify origin points to safia099/hospital-management-system-implementation, the branch is main and no credentials or temporary files are staged. Then run:
-
-```powershell
-git commit -m "Add Supabase schema, ownership policies and slot constraints"
-git add index.html app.js artwork.js base.css clinic.css rules.js tests.js README.md
-git commit -m "Connect patient, doctor and appointment screens to Supabase"
-git push -u origin main
-```
-
-The separate Part A repository stays unchanged. Invite your team and instructor to this private repository before submission.
+For a repeat database test, install the optional development dependency with npm.cmd install --no-save --package-lock=false @electric-sql/pglite@0.3 then run node check-database.mjs. The in-memory test uses fake Auth users. It cannot verify hosted Supabase settings. Test a separate non-admin login against the live project before submission.

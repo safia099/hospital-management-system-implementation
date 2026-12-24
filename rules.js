@@ -12,8 +12,27 @@ export function available(records, patient, doctor, date, editing, now=Date.now(
   return slots.filter(time => {
     const stamp = Date.parse(toUTC(date,time));
     return stamp > now && !records.some(v =>
-      v.id !== editing && v.status === 'Confirmed' &&
+      v.id !== editing && v.status !== 'Cancelled' &&
       (v.patient_id === patient || v.doctor_id === doctor) &&
       Date.parse(v.starts_at) === stamp);
   });
+}
+
+export const labels = {
+  Administrator:['Overview','Patients','Doctors','Team','Appointments','Activity'],
+  Receptionist:['Overview','Patients','Appointments','Activity'],
+  Doctor:['Overview','My schedule','Availability','Activity'],
+  Patient:['Overview','Find a doctor','My visits','Activity'],
+  Nurse:['Overview','Assigned visits','Activity']
+};
+export function actions(role,status){
+  const list=[];
+  if(status==='Confirmed'){
+    if(['Administrator','Patient','Receptionist'].includes(role)) list.push('move','cancel');
+    if(role==='Receptionist') list.push('checkin');
+  }
+  if(status==='Checked in' && role==='Nurse') list.push('ready');
+  if(['Ready','Checked in'].includes(status) && role==='Doctor') list.push('complete');
+  if(['Administrator','Receptionist'].includes(role)) list.push('deleteVisit');
+  return list;
 }
